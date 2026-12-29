@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react'
-import type { AgentMode } from '../../shared/types'
+import type { AgentMode, PermissionMode } from '../../shared/types'
 import { LockIcon, SendIcon, StopIcon } from './icons'
 
 const LINE_HEIGHT = 20
@@ -9,11 +9,13 @@ const MAX_HEIGHT = LINE_HEIGHT * MAX_LINES + 8
 interface ComposerProps {
   mode: AgentMode
   modeLocked: boolean
+  permissionMode: PermissionMode
   model: string
   running: boolean
   busy: boolean
   disabled: boolean
   onModeChange(mode: AgentMode): void
+  onPermissionModeChange(mode: PermissionMode): void
   onSend(text: string): void
   onStop(): void
 }
@@ -21,11 +23,13 @@ interface ComposerProps {
 function Composer({
   mode,
   modeLocked,
+  permissionMode,
   model,
   running,
   busy,
   disabled,
   onModeChange,
+  onPermissionModeChange,
   onSend,
   onStop
 }: ComposerProps): JSX.Element {
@@ -106,6 +110,32 @@ function Composer({
               Quest
             </button>
             {modeLocked && <LockIcon width={12} height={12} className="mode-lock" />}
+          </div>
+
+          <div className="permission-switch" role="group" aria-label="Permission mode">
+            <button
+              type="button"
+              className={
+                'permission-btn permission-btn-full' +
+                (permissionMode === 'full' ? ' permission-btn-active' : '')
+              }
+              onClick={() => onPermissionModeChange('full')}
+              disabled={running}
+              aria-pressed={permissionMode === 'full'}
+            >
+              Full
+            </button>
+            <button
+              type="button"
+              className={
+                'permission-btn' + (permissionMode === 'review' ? ' permission-btn-active' : '')
+              }
+              onClick={() => onPermissionModeChange('review')}
+              disabled={running}
+              aria-pressed={permissionMode === 'review'}
+            >
+              Review
+            </button>
           </div>
 
           <span className="composer-model" title={model}>

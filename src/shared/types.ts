@@ -1,5 +1,7 @@
 export type AgentMode = 'agent' | 'quest'
 
+export type PermissionMode = 'full' | 'review'
+
 export type ConversationStatus = 'idle' | 'running' | 'waiting_approval' | 'done' | 'failed'
 
 export type PanelTab = 'overview' | 'review' | 'files' | 'wiki'
@@ -104,6 +106,7 @@ export interface Conversation {
   projectId: string
   title: string
   mode: AgentMode
+  permissionMode?: PermissionMode
   status: ConversationStatus
   items: ConversationItem[]
   quest?: QuestState
@@ -118,9 +121,12 @@ export interface Project {
   collapsed: boolean
 }
 
+export type Provider = 'openai' | 'anthropic'
+
 export type KeyStorage = 'encrypted' | 'memory' | 'none'
 
 export interface SettingsView {
+  provider: Provider
   baseUrl: string
   model: string
   hasApiKey: boolean
@@ -128,6 +134,7 @@ export interface SettingsView {
 }
 
 export interface SettingsInput {
+  provider?: Provider
   baseUrl: string
   model: string
   /** Only present when the user typed a new key. */
@@ -171,6 +178,7 @@ export interface RunInput {
   projectPath: string
   items: ConversationItem[]
   mode: AgentMode
+  permissionMode?: PermissionMode
   goal?: string
   spec?: string
 }
@@ -226,14 +234,24 @@ export interface HyperSpeedApi {
   startRun(input: RunInput): Promise<ActionResult>
   stopRun(conversationId: string): Promise<void>
   respondApproval(requestId: string, approved: boolean): Promise<void>
-  approveQuestSpec(conversationId: string): Promise<ActionResult>
-  applyQuest(conversationId: string): Promise<ActionResult>
-  discardQuest(conversationId: string): Promise<void>
+  approveQuestSpec(
+    conversationId: string,
+    projectPath: string,
+    goal: string,
+    spec: string,
+    permissionMode?: PermissionMode
+  ): Promise<ActionResult>
+  applyQuest(conversationId: string, projectPath: string, quest: QuestState): Promise<ActionResult>
+  discardQuest(conversationId: string, projectPath: string, quest: QuestState): Promise<void>
   generateWiki(projectPath: string): Promise<ActionResult>
   listWikiPages(projectPath: string): Promise<string[]>
   readWikiPage(projectPath: string, name: string): Promise<string | null>
+  getMonacoWorkerUrl(): Promise<string>
+  getMonacoWorkerUrlSync(): string
   onAgentEvent(callback: (event: AgentEvent) => void): () => void
 }
 
+export const DEFAULT_PROVIDER: Provider = 'openai'
 export const DEFAULT_BASE_URL = 'https://api.deepseek.com'
+export const DEFAULT_ANTHROPIC_BASE_URL = 'https://api.deepseek.com/anthropic'
 export const DEFAULT_MODEL = 'deepseek-v4-flash'
